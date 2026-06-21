@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEMCTS — Smart Event Management &amp; Contribution Tracking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SEMCTS — DESIGN TOKEN SYSTEM
+   All theme-able values live as CSS custom properties on :root
+   so the Theme Customizer can rewrite them live via JS.
+   ============================================================ */
+:root{
+  --ink:#0F2A2E;
+  --ink-2:#15363B;
+  --ink-3:#1C4248;
+  --gold:#C9A227;
+  --gold-soft:#E0C25E;
+  --terracotta:#C2613F;
+  --terracotta-soft:#D98564;
+  --ivory:#FAF7F0;
+  --sage:#E8EDE9;
+  --success:#4F8A6A;
+  --warn:#C98A1E;
+  --danger:#B14B3C;
+  --info:#3E7C8C;
+
+  --header-bg: var(--ink);
+  --header-fg: var(--ivory);
+  --sidebar-bg: var(--ink-2);
+  --sidebar-fg: #CFE0DC;
+  --sidebar-active: var(--gold);
+  --footer-bg: var(--ink);
+  --footer-fg: #9FB7B2;
+
+  --bg-app: #0B1F22;
+  --bg-canvas: #102A2D;
+  --surface-1: #15363B;
+  --surface-2: #1C4248;
+  --surface-3: #234E54;
+  --border-subtle: rgba(255,255,255,0.08);
+  --border-default: rgba(255,255,255,0.14);
+  --text-primary: #F4F1E8;
+  --text-secondary: #B9CCC8;
+  --text-muted: #7F9893;
+  --shadow-color: 220 60% 2%;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+
+  --sidebar-w: 272px;
+  --sidebar-w-collapsed: 76px;
+  --header-h: 68px;
+  --footer-h: 56px;
+}
+
+[data-mode="light"]{
+  --bg-app: #F2EFE6;
+  --bg-canvas: var(--ivory);
+  --surface-1: #FFFFFF;
+  --surface-2: #FFFFFF;
+  --surface-3: var(--sage);
+  --border-subtle: rgba(15,42,46,0.08);
+  --border-default: rgba(15,42,46,0.14);
+  --text-primary: #15282A;
+  --text-secondary: #4B635F;
+  --text-muted: #84958F;
+  --shadow-color: 175 30% 40%;
+
+  --header-bg: var(--ink);
+  --header-fg: var(--ivory);
+  --sidebar-bg: #FFFFFF;
+  --sidebar-fg: #2C4A46;
+  --sidebar-active: var(--gold);
+  --footer-bg: #FFFFFF;
+  --footer-fg: #6B827D;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  background:var(--bg-app);
+  color:var(--text-primary);
+  -webkit-font-smoothing:antialiased;
+  transition:background-color var(--dur-slow) var(--ease-out), color var(--dur-slow) var(--ease-out);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+::selection{background:var(--gold);color:var(--ink);}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border-default);border-radius:var(--radius-pill);}
+::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+ul{list-style:none;}
+img{max-width:100%;display:block;}
+
+:focus-visible{
+  outline:2px solid var(--gold);
+  outline-offset:2px;
+  border-radius:var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+.h-display{font-family:var(--font-display);}
+.text-mono{font-family:var(--font-mono);}
+
+.view{display:none;}
+.view.active{display:block;}
+
+/* ============================================================
+   SPLASH SCREEN
+   Signature moment: a gold contribution-ring draws itself in,
+   echoing the circular progress motif used throughout the app.
+   ============================================================ */
+#view-splash{
+  position:fixed;inset:0;z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 50% 40%, var(--ink-3) 0%, var(--ink) 55%, #07181A 100%);
+  overflow:hidden;
+}
+#view-splash::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    repeating-linear-gradient(120deg, rgba(201,162,39,0.035) 0px, rgba(201,162,39,0.035) 1px, transparent 1px, transparent 64px),
+    repeating-linear-gradient(60deg, rgba(201,162,39,0.035) 0px, rgba(201,162,39,0.035) 1px, transparent 1px, transparent 64px);
+  opacity:0.6;
+}
+.splash-inner{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:var(--space-6);
+  text-align:center;
+  animation:splashRise 900ms var(--ease-out) both;
+}
+@keyframes splashRise{
+  from{opacity:0;transform:translateY(18px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.splash-ring-wrap{position:relative;width:168px;height:168px;}
+.splash-ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg);}
+.splash-ring-track{fill:none;stroke:rgba(255,255,255,0.08);stroke-width:5;}
+.splash-ring-fill{
+  fill:none;stroke:url(#splashGoldGrad);stroke-width:5;stroke-linecap:round;
+  stroke-dasharray:472;stroke-dashoffset:472;
+  animation:splashDraw 1600ms 300ms var(--ease-out) forwards;
+}
+@keyframes splashDraw{ to{ stroke-dashoffset:72; } }
+.splash-ring-center{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:2px;
+}
+.splash-mark{
+  font-family:var(--font-display);font-weight:600;font-size:30px;color:var(--ivory);
+  letter-spacing:0.5px;
+  opacity:0;animation:fadeIn 600ms 1500ms var(--ease-out) forwards;
+}
+.splash-mark-sub{
+  font-size:10px;letter-spacing:2.5px;color:var(--gold-soft);text-transform:uppercase;
+  opacity:0;animation:fadeIn 600ms 1700ms var(--ease-out) forwards;
+}
+@keyframes fadeIn{ to{opacity:1;} }
+.splash-title{
+  font-family:var(--font-display);font-weight:500;font-size:clamp(28px,4vw,40px);
+  color:var(--ivory);letter-spacing:0.3px;
+}
+.splash-title em{color:var(--gold);font-style:normal;}
+.splash-subtitle{
+  font-size:14px;color:#9FB7B2;letter-spacing:0.4px;max-width:380px;line-height:1.6;
+}
+.splash-progress{
+  width:220px;height:3px;border-radius:var(--radius-pill);
+  background:rgba(255,255,255,0.08);overflow:hidden;margin-top:var(--space-2);
+}
+.splash-progress-bar{
+  height:100%;width:0%;border-radius:var(--radius-pill);
+  background:linear-gradient(90deg, var(--gold), var(--gold-soft));
+  animation:splashLoad 2200ms var(--ease-out) forwards;
+  box-shadow:0 0 12px rgba(201,162,39,0.6);
+}
+@keyframes splashLoad{ to{width:100%;} }
+.splash-status{
+  font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;
+  font-family:var(--font-mono);
+}
+.splash-skip{
+  position:absolute;bottom:var(--space-6);right:var(--space-6);z-index:3;
+  font-size:12px;color:#9FB7B2;border:1px solid rgba(255,255,255,0.14);
+  padding:8px 16px;border-radius:var(--radius-pill);
+  background:rgba(255,255,255,0.04);backdrop-filter:blur(8px);
+  transition:all var(--dur-base) var(--ease-out);
+  opacity:0;animation:fadeIn 600ms 800ms var(--ease-out) forwards;
+}
+.splash-skip:hover{background:rgba(255,255,255,0.1);color:var(--ivory);border-color:var(--gold);}
+#view-splash.splash-exit{animation:splashExit 600ms var(--ease-out) forwards;}
+@keyframes splashExit{ to{opacity:0;visibility:hidden;transform:scale(1.03);} }
+
+@media (max-width:480px){
+  .splash-ring-wrap{width:128px;height:128px;}
+  .splash-mark{font-size:24px;}
+}
+/* ============================================================
+   AUTH SHELL — Login / Register / Reset
+   Treated like a printed invitation card: deckled edge motif,
+   gold foil rule, serif ceremony type. Split layout: card on
+   one side, atmospheric "event" panel on the other.
+   ============================================================ */
+.auth-view{
+  min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
+  background:var(--bg-app);
+}
+.auth-atmos{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(201,162,39,0.18), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(194,97,63,0.16), transparent 50%),
+    linear-gradient(160deg, var(--ink) 0%, #0A1F22 70%, #071417 100%);
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:var(--space-8) var(--space-7);
+  color:var(--ivory);
+}
+.auth-atmos::before{
+  content:'';position:absolute;inset:0;
+  background-image:repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 56px);
+}
+.auth-atmos-content{position:relative;z-index:1;}
+.auth-brand{display:flex;align-items:center;gap:12px;}
+.auth-brand-mark{
+  width:42px;height:42px;border-radius:50%;
+  border:1.5px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:600;color:var(--gold);font-size:16px;
+}
+.auth-brand-name{font-family:var(--font-display);font-size:18px;letter-spacing:0.4px;}
+.auth-brand-name span{color:var(--gold);}
+.auth-quote{
+  position:relative;z-index:1;max-width:440px;margin:auto 0;
+}
+.auth-quote-mark{font-family:var(--font-display);font-size:64px;color:var(--gold);line-height:0.5;opacity:0.7;}
+.auth-quote-text{
+  font-family:var(--font-display);font-weight:400;font-style:italic;
+  font-size:clamp(22px,2.4vw,28px);line-height:1.45;color:var(--ivory);margin-top:var(--space-4);
+}
+.auth-quote-attrib{margin-top:var(--space-4);font-size:13px;color:#9FB7B2;letter-spacing:0.4px;}
+.auth-stats-row{
+  position:relative;z-index:1;display:flex;gap:var(--space-7);
+  padding-top:var(--space-6);border-top:1px solid rgba(255,255,255,0.12);
+}
+.auth-stat-num{font-family:var(--font-display);font-size:26px;color:var(--gold-soft);}
+.auth-stat-label{font-size:11px;color:#9FB7B2;letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+.auth-panel-wrap{
+  display:flex;align-items:center;justify-content:center;
+  padding:var(--space-6);background:var(--bg-canvas);position:relative;
+}
+.auth-card{
+  width:100%;max-width:420px;
+  background:var(--surface-1);
+  border:1px solid var(--border-subtle);
+  border-radius:var(--radius-lg);
+  padding:var(--space-7) var(--space-6) var(--space-6);
+  position:relative;
+  box-shadow:0 24px 60px -20px hsl(var(--shadow-color) / 0.45);
+  animation:authCardIn 560ms var(--ease-out) both;
+}
+@keyframes authCardIn{
+  from{opacity:0;transform:translateY(14px) scale(0.985);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+.auth-card::before{
+  content:'';position:absolute;top:14px;left:14px;right:14px;bottom:14px;
+  border:1px solid var(--gold);opacity:0.25;border-radius:calc(var(--radius-lg) - 6px);
+  pointer-events:none;
+}
+.auth-card-eyebrow{
+  font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);
+  font-family:var(--font-mono);margin-bottom:var(--space-2);
+}
+.auth-card-title{
+  font-family:var(--font-display);font-weight:500;font-size:28px;color:var(--text-primary);
+}
+.auth-card-sub{font-size:13.5px;color:var(--text-secondary);margin-top:6px;line-height:1.5;}
+
+.auth-toggle-mode{
+  position:absolute;top:var(--space-5);right:var(--space-5);
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--surface-3);border:1px solid var(--border-subtle);color:var(--text-secondary);
+  transition:all var(--dur-base) var(--ease-out);
+}
+.auth-toggle-mode:hover{transform:rotate(20deg);color:var(--gold);border-color:var(--gold);}
+
+.form-group{margin-top:var(--space-5);}
+.form-label{
+  display:block;font-size:12.5px;font-weight:600;color:var(--text-secondary);
+  margin-bottom:7px;letter-spacing:0.2px;
+}
+.form-input-wrap{position:relative;}
+.form-input{
+  width:100%;padding:12px 14px;padding-left:42px;
+  background:var(--bg-app);border:1.5px solid var(--border-default);
+  border-radius:var(--radius-md);color:var(--text-primary);font-size:14.5px;
+  transition:all var(--dur-base) var(--ease-out);
+}
+[data-mode="light"] .form-input{background:var(--sage);}
+.form-input::placeholder{color:var(--text-muted);}
+.form-input:hover{border-color:var(--text-muted);}
+.form-input:focus{
+  outline:none;border-color:var(--gold);
+  box-shadow:0 0 0 4px rgba(201,162,39,0.14);
+  background:var(--surface-1);
+}
+.form-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--text-muted);transition:color var(--dur-base) var(--ease-out);
+  display:flex;
+}
+.form-input:focus ~ .form-icon, .form-input-wrap:focus-within .form-icon{color:var(--gold);}
+.form-toggle-pw{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  color:var(--text-muted);padding:4px;display:flex;
+  transition:color var(--dur-base) var(--ease-out);
+}
+.form-toggle-pw:hover{color:var(--text-primary);}
+
+.form-row-split{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);}
+.form-meta-row{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:var(--space-4);font-size:13px;
+}
+.form-check{display:flex;align-items:center;gap:8px;color:var(--text-secondary);cursor:pointer;}
+.form-check input{
+  width:17px;height:17px;accent-color:var(--gold);cursor:pointer;
+}
+.link-gold{color:var(--gold);font-weight:600;transition:opacity var(--dur-fast) var(--ease-out);}
+.link-gold:hover{opacity:0.75;text-decoration:underline;}
+
+.btn-ceremony{
+  width:100%;margin-top:var(--space-6);padding:13.5px;border:none;border-radius:var(--radius-md);
+  background:linear-gradient(135deg, var(--gold) 0%, #B8901F 100%);
+  color:var(--ink);font-weight:700;font-size:14.5px;letter-spacing:0.3px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  position:relative;overflow:hidden;
+  transition:transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  box-shadow:0 8px 20px -6px rgba(201,162,39,0.5);
+}
+.btn-ceremony::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+  transform:translateX(-120%);transition:transform 700ms var(--ease-out);
+}
+.btn-ceremony:hover::before{transform:translateX(120%);}
+.btn-ceremony:hover{transform:translateY(-2px);box-shadow:0 12px 28px -6px rgba(201,162,39,0.6);}
+.btn-ceremony:active{transform:translateY(0px) scale(0.98);}
+
+.auth-divider{
+  display:flex;align-items:center;gap:var(--space-3);margin:var(--space-6) 0;
+  font-size:11.5px;color:var(--text-muted);letter-spacing:0.5px;text-transform:uppercase;
+}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border-default);}
+
+.auth-social-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);}
+.btn-social{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px;border-radius:var(--radius-md);border:1.5px solid var(--border-default);
+  background:var(--surface-2);color:var(--text-primary);font-size:13px;font-weight:600;
+  transition:all var(--dur-base) var(--ease-out);
+}
+.btn-social:hover{border-color:var(--gold);background:var(--surface-3);transform:translateY(-1px);}
+
+.auth-footer-link{text-align:center;margin-top:var(--space-6);font-size:13.5px;color:var(--text-secondary);}
+.auth-back{
+  display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted);
+  margin-bottom:var(--space-5);transition:color var(--dur-fast) var(--ease-out);
+}
+.auth-back:hover{color:var(--gold);}
+
+.pw-strength{display:flex;gap:4px;margin-top:8px;}
+.pw-strength-seg{height:4px;flex:1;border-radius:var(--radius-pill);background:var(--border-default);transition:background var(--dur-base) var(--ease-out);}
+.pw-strength-seg.on-weak{background:var(--danger);}
+.pw-strength-seg.on-fair{background:var(--warn);}
+.pw-strength-seg.on-strong{background:var(--success);}
+.pw-strength-label{font-size:11px;color:var(--text-muted);margin-top:6px;}
+
+.reset-step-track{display:flex;align-items:center;gap:6px;margin-bottom:var(--space-6);}
+.reset-step{
+  flex:1;height:3px;border-radius:var(--radius-pill);background:var(--border-default);
+  position:relative;overflow:hidden;
+}
+.reset-step.is-done,.reset-step.is-active{background:var(--gold);}
+.otp-row{display:flex;gap:10px;margin-top:var(--space-5);}
+.otp-box{
+  width:48px;height:54px;text-align:center;font-size:20px;font-weight:700;
+  background:var(--bg-app);border:1.5px solid var(--border-default);border-radius:var(--radius-md);
+  color:var(--text-primary);transition:all var(--dur-base) var(--ease-out);
+}
+[data-mode="light"] .otp-box{background:var(--sage);}
+.otp-box:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,0.14);}
+
+@media (max-width: 920px){
+  .auth-view{grid-template-columns:1fr;}
+  .auth-atmos{display:none;}
+}
+/* ============================================================
+   APP SHELL — Header / Sidebar / Footer / Canvas
+   ============================================================ */
+.app-shell{
+  display:grid;
+  grid-template-columns:var(--sidebar-w) 1fr;
+  grid-template-rows:var(--header-h) 1fr var(--footer-h);
+  grid-template-areas:"sidebar header" "sidebar main" "sidebar footer";
+  min-height:100vh;
+  transition:grid-template-columns var(--dur-slow) var(--ease-out);
+}
+.app-shell.is-collapsed{ grid-template-columns:var(--sidebar-w-collapsed) 1fr; }
+
+/* ---------- HEADER ---------- */
+.app-header{
+  grid-area:header;
+  background:var(--header-bg);color:var(--header-fg);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--space-5);
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  position:sticky;top:0;z-index:40;
+  transition:background-color var(--dur-base) var(--ease-out);
+}
+.header-left{display:flex;align-items:center;gap:var(--space-4);}
+.header-burger{
+  width:38px;height:38px;border-radius:var(--radius-md);border:none;background:transparent;
+  color:var(--header-fg);display:flex;align-items:center;justify-content:center;
+  transition:background var(--dur-fast) var(--ease-out);
+}
+.header-burger:hover{background:rgba(255,255,255,0.1);}
+.header-burger svg{transition:transform var(--dur-base) var(--ease-spring);}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:13.5px;}
+.breadcrumb-item{color:rgba(255,255,255,0.55);}
+.breadcrumb-item.is-current{color:var(--header-fg);font-weight:600;}
+.breadcrumb-sep{color:rgba(255,255,255,0.3);}
+.header-search{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);
+  border-radius:var(--radius-pill);padding:8px 16px;min-width:260px;
+  transition:all var(--dur-base) var(--ease-out);
+}
+.header-search:focus-within{background:rgba(255,255,255,0.14);border-color:var(--gold);}
+.header-search input{background:none;border:none;color:var(--header-fg);font-size:13px;width:100%;outline:none;}
+.header-search input::placeholder{color:rgba(255,255,255,0.45);}
+.header-search kbd{
+  font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,0.4);
+  border:1px solid rgba(255,255,255,0.2);border-radius:4px;padding:1px 5px;
+}
+.header-right{display:flex;align-items:center;gap:var(--space-2);}
+.header-icon-btn{
+  width:38px;height:38px;border-radius:50%;border:none;background:transparent;
+  color:var(--header-fg);display:flex;align-items:center;justify-content:center;position:relative;
+  transition:background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-spring);
+}
+.header-icon-btn:hover{background:rgba(255,255,255,0.1);transform:translateY(-1px);}
+.header-icon-btn .dot{
+  position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;
+  background:var(--terracotta);border:2px solid var(--header-bg);
+}
+.header-divider{width:1px;height:26px;background:rgba(255,255,255,0.14);margin:0 4px;}
+.header-profile{
+  display:flex;align-items:center;gap:10px;padding:5px 10px 5px 5px;border-radius:var(--radius-pill);
+  background:rgba(255,255,255,0.06);transition:background var(--dur-fast) var(--ease-out);
+}
+.header-profile:hover{background:rgba(255,255,255,0.12);}
+.avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg, var(--gold), var(--terracotta));
+  display:flex;align-items:center;justify-content:center;color:var(--ink);font-weight:700;font-size:12.5px;
+  flex-shrink:0;
+}
+.header-profile-name{font-size:12.5px;font-weight:600;line-height:1.2;}
+.header-profile-role{font-size:10.5px;color:rgba(255,255,255,0.55);}
+
+/* ---------- SIDEBAR ---------- */
+.app-sidebar{
+  grid-area:sidebar;
+  background:var(--sidebar-bg);color:var(--sidebar-fg);
+  display:flex;flex-direction:column;
+  border-right:1px solid var(--border-subtle);
+  position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;
+  transition:background-color var(--dur-base) var(--ease-out);
+  z-index:45;
+}
+.sidebar-brand{
+  height:var(--header-h);display:flex;align-items:center;gap:12px;
+  padding:0 var(--space-5);flex-shrink:0;
+  border-bottom:1px solid var(--border-subtle);
+}
+.sidebar-brand-mark{
+  width:36px;height:36px;border-radius:50%;border:1.5px solid var(--sidebar-active);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:var(--font-display);font-weight:600;color:var(--sidebar-active);font-size:14px;
+}
+.sidebar-brand-text{
+  font-family:var(--font-display);font-size:16px;font-weight:600;white-space:nowrap;
+  overflow:hidden;transition:opacity var(--dur-base) var(--ease-out), width var(--dur-base) var(--ease-out);
+}
+.is-collapsed .sidebar-brand-text{opacity:0;width:0;}
+
+.sidebar-search{padding:var(--space-4) var(--space-4) 0;}
+.sidebar-search-inner{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--radius-md);
+  background:rgba(127,152,147,0.12);
+}
+[data-mode="light"] .sidebar-search-inner{background:var(--sage);}
+.sidebar-search-inner input{background:none;border:none;outline:none;color:inherit;font-size:12.5px;width:100%;}
+.is-collapsed .sidebar-search{display:none;}
+
+.sidebar-nav{flex:1;padding:var(--space-4) var(--space-3);}
+.sidebar-group-label{
+  font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-muted);
+  padding:var(--space-4) var(--space-3) var(--space-2);font-weight:700;
+}
+.is-collapsed .sidebar-group-label{opacity:0;height:0;padding:0;overflow:hidden;}
+
+.nav-item{position:relative;margin-bottom:2px;}
+.nav-link{
+  display:flex;align-items:center;gap:13px;padding:10.5px 12px;border-radius:var(--radius-md);
+  font-size:13.6px;font-weight:500;color:var(--sidebar-fg);
+  transition:background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), padding var(--dur-fast) var(--ease-out);
+  cursor:pointer;position:relative;
+}
+.nav-link svg{flex-shrink:0;width:19px;height:19px;}
+.nav-link:hover{background:rgba(127,152,147,0.14);color:var(--text-primary,var(--sidebar-fg));}
+[data-mode="light"] .nav-link:hover{background:var(--sage);}
+.nav-item.is-active > .nav-link{
+  background:rgba(201,162,39,0.14);color:var(--sidebar-active);font-weight:600;
+}
+.nav-item.is-active > .nav-link svg{color:var(--sidebar-active);}
+.nav-item.is-active > .nav-link::before{
+  content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);
+  width:3px;height:60%;background:var(--sidebar-active);border-radius:0 4px 4px 0;
+}
+.nav-link-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.is-collapsed .nav-link-label, .is-collapsed .nav-link-chevron, .is-collapsed .nav-badge{display:none;}
+.is-collapsed .nav-link{justify-content:center;padding:11px 0;}
+.nav-badge{
+  font-size:10px;font-weight:700;background:var(--terracotta);color:#fff;
+  padding:1px 7px;border-radius:var(--radius-pill);
+}
+.nav-link-chevron{
+  width:14px;height:14px;color:var(--text-muted);
+  transition:transform var(--dur-base) var(--ease-out);flex-shrink:0;
+}
+.nav-item.is-open > .nav-link .nav-link-chevron{transform:rotate(90deg);color:var(--sidebar-active);}
+
+/* Dropdown submenu */
+.nav-submenu{
+  max-height:0;overflow:hidden;
+  transition:max-height var(--dur-slow) var(--ease-out);
+  margin-left:18px;border-left:1.5px dashed var(--border-default);
+  padding-left:14px;
+}
+.nav-item.is-open > .nav-submenu{max-height:400px;}
+.is-collapsed .nav-submenu{display:none;}
+.nav-sublink{
+  display:flex;align-items:center;gap:10px;padding:8.5px 12px;border-radius:var(--radius-sm);
+  font-size:13px;color:var(--text-muted);margin:2px 0;
+  transition:all var(--dur-fast) var(--ease-out);position:relative;
+}
+.nav-sublink::before{
+  content:'';width:5px;height:5px;border-radius:50%;background:var(--text-muted);
+  transition:all var(--dur-fast) var(--ease-out);flex-shrink:0;
+}
+.nav-sublink:hover{color:var(--text-primary,var(--sidebar-fg));background:rgba(127,152,147,0.1);padding-left:16px;}
+.nav-sublink:hover::before{background:var(--sidebar-active);transform:scale(1.3);}
+.nav-sublink.is-active{color:var(--sidebar-active);font-weight:600;}
+.nav-sublink.is-active::before{background:var(--sidebar-active);box-shadow:0 0 0 3px rgba(201,162,39,0.2);}
+
+.sidebar-footer-card{
+  margin:var(--space-4) var(--space-3);padding:var(--space-4);border-radius:var(--radius-lg);
+  background:linear-gradient(135deg, rgba(201,162,39,0.16), rgba(194,97,63,0.12));
+  border:1px solid rgba(201,162,39,0.25);
+  flex-shrink:0;
+}
+.is-collapsed .sidebar-footer-card{display:none;}
+.sidebar-footer-card-title{font-family:var(--font-display);font-size:13.5px;font-weight:600;color:var(--sidebar-active);}
+.sidebar-footer-card-text{font-size:11.5px;color:var(--text-muted);margin-top:4px;line-height:1.5;}
+.sidebar-footer-card button{
+  margin-top:10px;width:100%;padding:8px;border-radius:var(--radius-sm);border:none;
+  background:var(--sidebar-active);color:var(--ink);font-size:12px;font-weight:700;
+  transition:opacity var(--dur-fast) var(--ease-out);
+}
+.sidebar-footer-card button:hover{opacity:0.85;}
+
+/* ---------- FOOTER ---------- */
+.app-footer{
+  grid-area:footer;background:var(--footer-bg);color:var(--footer-fg);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--space-5);font-size:12px;border-top:1px solid rgba(255,255,255,0.08);
+  transition:background-color var(--dur-base) var(--ease-out);
+}
+.footer-links{display:flex;gap:var(--space-5);}
+.footer-links a{transition:color var(--dur-fast) var(--ease-out);}
+.footer-links a:hover{color:var(--gold);}
+.footer-status{display:flex;align-items:center;gap:6px;}
+.footer-status .pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--success);position:relative;}
+.footer-status .pulse-dot::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--success);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{ 0%{transform:scale(0.8);opacity:1;} 100%{transform:scale(1.8);opacity:0;} }
+
+/* ---------- MAIN CANVAS ---------- */
+.app-main{
+  grid-area:main;background:var(--bg-canvas);padding:var(--space-6);overflow-x:hidden;
+  transition:background-color var(--dur-base) var(--ease-out);
+}
+.page-section{display:none;animation:pageIn 420ms var(--ease-out) both;}
+.page-section.active{display:block;}
+@keyframes pageIn{ from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+
+@media (max-width: 1024px){
+  .app-shell{grid-template-columns:0 1fr;}
+  .app-shell.sidebar-mobile-open{grid-template-columns:var(--sidebar-w) 1fr;}
+  .app-sidebar{position:fixed;left:0;top:0;width:var(--sidebar-w);transform:translateX(-100%);transition:transform var(--dur-slow) var(--ease-out);}
+  .sidebar-mobile-open .app-sidebar{transform:translateX(0);box-shadow:20px 0 60px rgba(0,0,0,0.4);}
+  .header-search{display:none;}
+  .sidebar-scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:44;}
+  .sidebar-mobile-open .sidebar-scrim{display:block;}
+}
+@media (max-width:640px){
+  .app-main{padding:var(--space-4);}
+  .header-profile-name,.header-profile-role{display:none;}
+}
+/* ============================================================
+   COMPONENTS — cards, stats, tables, buttons, badges
+   ============================================================ */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:var(--space-4);margin-bottom:var(--space-6);}
+.page-title{font-family:var(--font-display);font-size:26px;font-weight:600;}
+.page-sub{font-size:13.5px;color:var(--text-secondary);margin-top:4px;}
+
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--radius-md);
+  font-size:13.5px;font-weight:600;border:1.5px solid transparent;
+  transition:transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+}
+.btn:hover{transform:translateY(-1.5px);}
+.btn:active{transform:translateY(0) scale(0.97);}
+.btn-primary{background:linear-gradient(135deg, var(--gold), #B8901F);color:var(--ink);box-shadow:0 6px 16px -6px rgba(201,162,39,0.5);}
+.btn-primary:hover{box-shadow:0 10px 22px -6px rgba(201,162,39,0.6);}
+.btn-outline{background:transparent;border-color:var(--border-default);color:var(--text-primary);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.btn-ghost{background:var(--surface-3);color:var(--text-primary);}
+.btn-ghost:hover{background:var(--surface-2);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-sm{padding:7px 13px;font-size:12.5px;}
+
+.card{
+  background:var(--surface-1);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);
+  padding:var(--space-5);transition:border-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+}
+.card:hover{border-color:var(--border-default);}
+.card-hover-lift:hover{transform:translateY(-3px);box-shadow:0 16px 32px -16px hsl(var(--shadow-color) / 0.5);}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-5);margin-bottom:var(--space-6);}
+@media (max-width:1100px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:560px){.stat-grid{grid-template-columns:1fr;}}
+.stat-card{position:relative;overflow:hidden;}
+.stat-card-top{display:flex;align-items:center;justify-content:space-between;}
+.stat-icon{
+  width:42px;height:42px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;
+  transition:transform var(--dur-base) var(--ease-spring);
+}
+.card:hover .stat-icon{transform:scale(1.08) rotate(-4deg);}
+.stat-trend{font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:3px;padding:3px 8px;border-radius:var(--radius-pill);}
+.stat-trend.up{color:var(--success);background:rgba(79,138,106,0.14);}
+.stat-trend.down{color:var(--danger);background:rgba(177,75,60,0.14);}
+.stat-value{font-family:var(--font-display);font-size:30px;font-weight:600;margin-top:var(--space-3);}
+.stat-label{font-size:12.5px;color:var(--text-secondary);margin-top:2px;}
+
+/* Contribution ring — signature data viz, reused for event progress */
+.ring-wrap{position:relative;width:100%;aspect-ratio:1;max-width:200px;margin:0 auto;}
+.ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg);}
+.ring-track{fill:none;stroke:var(--border-default);stroke-width:9;}
+.ring-fill{fill:none;stroke:var(--gold);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset 1100ms var(--ease-out);}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-pct{font-family:var(--font-display);font-size:26px;font-weight:600;}
+.ring-pct-label{font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+
+.section-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--space-5);margin-bottom:var(--space-5);}
+@media (max-width:1100px){.section-grid{grid-template-columns:1fr;}}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);}
+.card-title{font-family:var(--font-display);font-size:16.5px;font-weight:600;}
+.card-action{font-size:12px;color:var(--gold);font-weight:600;transition:opacity var(--dur-fast) var(--ease-out);}
+.card-action:hover{opacity:0.7;}
+
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);
+  padding:10px 14px;border-bottom:1.5px solid var(--border-subtle);font-weight:700;
+}
+tbody td{padding:13px 14px;border-bottom:1px solid var(--border-subtle);color:var(--text-primary);}
+tbody tr{transition:background var(--dur-fast) var(--ease-out);}
+tbody tr:hover{background:var(--surface-3);}
+tbody tr:last-child td{border-bottom:none;}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:var(--radius-pill);letter-spacing:0.2px;}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}
+.badge-success{background:rgba(79,138,106,0.14);color:var(--success);}
+.badge-warn{background:rgba(201,138,30,0.14);color:var(--warn);}
+.badge-danger{background:rgba(177,75,60,0.14);color:var(--danger);}
+.badge-info{background:rgba(62,124,140,0.14);color:var(--info);}
+.badge-gold{background:rgba(201,162,39,0.16);color:var(--gold);}
+
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--terracotta));display:flex;align-items:center;justify-content:center;color:var(--ink);font-weight:700;font-size:11.5px;}
+.row-person{display:flex;align-items:center;gap:10px;}
+.row-person-name{font-weight:600;}
+.row-person-sub{font-size:11.5px;color:var(--text-muted);}
+
+.progress-bar{height:7px;border-radius:var(--radius-pill);background:var(--border-subtle);overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--gold),var(--gold-soft));transition:width 900ms var(--ease-out);}
+
+.empty-state{text-align:center;padding:var(--space-8) var(--space-5);color:var(--text-muted);}
+.empty-state svg{margin:0 auto var(--space-4);opacity:0.5;}
+.empty-state-title{font-family:var(--font-display);font-size:17px;color:var(--text-primary);margin-bottom:6px;}
+
+.chip-list{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{padding:6px 13px;border-radius:var(--radius-pill);background:var(--surface-3);font-size:12px;font-weight:600;border:1.5px solid transparent;transition:all var(--dur-fast) var(--ease-out);cursor:pointer;}
+.chip:hover{border-color:var(--gold);}
+.chip.is-selected{background:var(--gold);color:var(--ink);}
+
+.tab-row{display:flex;gap:var(--space-2);border-bottom:1.5px solid var(--border-subtle);margin-bottom:var(--space-5);overflow-x:auto;}
+.tab-item{padding:11px 4px;margin-right:var(--space-5);font-size:13.5px;font-weight:600;color:var(--text-muted);position:relative;white-space:nowrap;transition:color var(--dur-fast) var(--ease-out);}
+.tab-item:hover{color:var(--text-primary);}
+.tab-item.is-active{color:var(--gold);}
+.tab-item.is-active::after{content:'';position:absolute;bottom:-1.5px;left:0;right:0;height:2.5px;background:var(--gold);border-radius:2px 2px 0 0;}
+
+/* ---------- TOASTS ---------- */
+.toast-stack{position:fixed;top:var(--space-5);right:var(--space-5);z-index:300;display:flex;flex-direction:column;gap:10px;}
+.toast{
+  display:flex;align-items:flex-start;gap:11px;background:var(--surface-1);border:1px solid var(--border-default);
+  border-left:3.5px solid var(--gold);border-radius:var(--radius-md);padding:14px 16px;width:320px;
+  box-shadow:0 16px 40px -12px hsl(var(--shadow-color) / 0.5);
+  animation:toastIn 380ms var(--ease-spring) both;
+}
+.toast.is-leaving{animation:toastOut 280ms var(--ease-out) forwards;}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px);} to{opacity:1;transform:translateX(0);}}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px) scale(0.95);}}
+.toast-title{font-size:13px;font-weight:700;}
+.toast-msg{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+.toast-close{margin-left:auto;color:var(--text-muted);flex-shrink:0;}
+
+/* ---------- MODAL (Theme Customizer + others) ---------- */
+.modal-scrim{
+  position:fixed;inset:0;background:rgba(7,20,22,0.6);backdrop-filter:blur(3px);z-index:200;
+  display:none;align-items:flex-start;justify-content:flex-end;
+  opacity:0;transition:opacity var(--dur-base) var(--ease-out);
+}
+.modal-scrim.active{display:flex;opacity:1;}
+.drawer{
+  width:380px;max-width:92vw;height:100vh;background:var(--surface-1);
+  border-left:1px solid var(--border-default);
+  padding:var(--space-6);overflow-y:auto;
+  transform:translateX(100%);transition:transform var(--dur-slow) var(--ease-out);
+}
+.modal-scrim.active .drawer{transform:translateX(0);}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-2);}
+.drawer-title{font-family:var(--font-display);font-size:19px;font-weight:600;}
+.drawer-close{width:32px;height:32px;border-radius:50%;background:var(--surface-3);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);transition:all var(--dur-fast) var(--ease-out);}
+.drawer-close:hover{background:var(--danger);color:#fff;transform:rotate(90deg);}
+.drawer-sub{font-size:12.5px;color:var(--text-muted);margin-bottom:var(--space-6);}
+
+.tc-section{margin-bottom:var(--space-6);}
+.tc-label{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--text-primary);margin-bottom:var(--space-3);}
+.tc-mode-row{display:flex;gap:10px;}
+.tc-mode-btn{
+  flex:1;padding:14px 10px;border-radius:var(--radius-md);border:1.5px solid var(--border-default);
+  display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:600;
+  background:var(--surface-2);color:var(--text-secondary);transition:all var(--dur-base) var(--ease-out);
+}
+.tc-mode-btn:hover{border-color:var(--gold);}
+.tc-mode-btn.is-active{border-color:var(--gold);background:rgba(201,162,39,0.1);color:var(--gold);}
+
+.tc-color-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-subtle);}
+.tc-color-row:last-child{border-bottom:none;}
+.tc-color-name{font-size:13px;font-weight:600;}
+.tc-color-input-wrap{display:flex;align-items:center;gap:8px;}
+.tc-swatch{
+  width:32px;height:32px;border-radius:var(--radius-sm);border:1.5px solid var(--border-default);
+  cursor:pointer;position:relative;overflow:hidden;transition:transform var(--dur-fast) var(--ease-spring);
+}
+.tc-swatch:hover{transform:scale(1.1);}
+.tc-swatch input[type=color]{position:absolute;inset:-4px;width:140%;height:140%;cursor:pointer;border:none;padding:0;}
+.tc-hex{font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);width:62px;}
+
+.tc-preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.tc-preset{
+  height:52px;border-radius:var(--radius-md);cursor:pointer;border:2px solid transparent;
+  display:flex;overflow:hidden;transition:all var(--dur-base) var(--ease-out);position:relative;
+}
+.tc-preset:hover{transform:translateY(-2px);box-shadow:0 8px 16px -8px rgba(0,0,0,0.4);}
+.tc-preset.is-selected{border-color:var(--gold);}
+.tc-preset.is-selected::after{content:'✓';position:absolute;top:3px;right:5px;color:#fff;font-size:11px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,0.5);}
+.tc-preset span{flex:1;height:100%;}
+
+.tc-reset-btn{width:100%;padding:11px;border-radius:var(--radius-md);border:1.5px dashed var(--border-default);background:transparent;color:var(--text-muted);font-size:12.5px;font-weight:600;transition:all var(--dur-fast) var(--ease-out);}
+.tc-reset-btn:hover{border-color:var(--danger);color:var(--danger);}
+
+@media (max-width:480px){
+  .stat-grid, .section-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body data-mode="dark">
+
+<div id="app-root">
+
+<!-- ============================================================
+     SPLASH SCREEN
+     ============================================================ -->
+<section id="view-splash" class="view active">
+  <div class="splash-inner">
+    <div class="splash-ring-wrap">
+      <svg viewBox="0 0 168 168">
+        <defs>
+          <linearGradient id="splashGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#E0C25E"/>
+            <stop offset="100%" stop-color="#C9A227"/>
+          </linearGradient>
+        </defs>
+        <circle class="splash-ring-track" cx="84" cy="84" r="75"/>
+        <circle class="splash-ring-fill" cx="84" cy="84" r="75"/>
+      </svg>
+      <div class="splash-ring-center">
+        <div class="splash-mark">SC</div>
+        <div class="splash-mark-sub">Tracking</div>
+      </div>
+    </div>
+    <div>
+      <h1 class="splash-title">Smart <em>Event</em> &amp; Contribution</h1>
+      <p class="splash-subtitle">Every gift accounted for, every guest expected. Preparing your celebration command center.</p>
+    </div>
+    <div>
+      <div class="splash-progress"><div class="splash-progress-bar"></div></div>
+      <p class="splash-status" id="splashStatus" style="margin-top:10px;">Loading guest registry…</p>
+    </div>
+  </div>
+  <button class="splash-skip" onclick="SEMCTS.router.go('login')">Skip →</button>
+</section>
+
+<!-- ============================================================
+     LOGIN PAGE
+     ============================================================ -->
+<section id="view-login" class="view">
+  <div class="auth-view">
+    <div class="auth-atmos">
+      <div class="auth-atmos-content auth-brand">
+        <div class="auth-brand-mark">SC</div>
+        <div class="auth-brand-name">SEMCTS <span>Events</span></div>
+      </div>
+      <div class="auth-quote">
+        <div class="auth-quote-mark">"</div>
+        <p class="auth-quote-text">From the first invitation sent to the final contribution received — one calm dashboard for the whole celebration.</p>
+        <p class="auth-quote-attrib">— Trusted by organizers across Dar es Salaam, Arusha &amp; Zanzibar</p>
+      </div>
+      <div class="auth-stats-row auth-atmos-content">
+        <div><div class="auth-stat-num">12.4K+</div><div class="auth-stat-label">Guests Invited</div></div>
+        <div><div class="auth-stat-num">98.2%</div><div class="auth-stat-label">Delivery Rate</div></div>
+        <div><div class="auth-stat-num">TZS 480M</div><div class="auth-stat-label">Tracked</div></div>
+      </div>
+    </div>
+
+    <div class="auth-panel-wrap">
+      <div class="auth-card">
+        <button class="auth-toggle-mode" onclick="SEMCTS.toggleMode()" title="Toggle light/dark" aria-label="Toggle theme">
+          <svg id="authModeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <p class="auth-card-eyebrow">Welcome back</p>
+        <h2 class="auth-card-title h-display">Sign in to your account</h2>
+        <p class="auth-card-sub">Manage your events, guests, and contributions in one place.</p>
+
+        <form onsubmit="return SEMCTS.handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">Email or phone number</label>
+            <div class="form-input-wrap">
+              <input class="form-input" type="text" placeholder="you@example.com" required>
+              <span class="form-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="form-input-wrap">
+              <input class="form-input" type="password" id="loginPw" placeholder="••••••••" required>
+              <span class="form-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <button type="button" class="form-toggle-pw" onclick="SEMCTS.togglePw('loginPw',this)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-meta-row">
+            <label class="form-check"><input type="checkbox" checked> Remember me</label>
+            <a class="link-gold" onclick="SEMCTS.router.go('reset')">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn-ceremony">
+            Sign In
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <div class="auth-divider">or continue with</div>
+        <div class="auth-social-row">
+          <button class="btn-social" onclick="SEMCTS.toast('Google sign-in','Demo mode — connect a provider to enable.','info')">
+            <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.8v3.6h5a4.6 4.6 0 0 1-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.4 0-.7-.1-1.4-.2-2H12Z"/><path fill="#34A853" d="M5.3 14.3 4.5 15l-2 1.6C4 19.9 7.7 22 12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.5c-.9.6-2 1-3.5 1-2.7 0-5-1.8-5.8-4.3Z"/><path fill="#4A90E2" d="M2.5 7.4A10 10 0 0 0 1.5 12c0 1.6.4 3.2 1 4.6l3.8-3a6 6 0 0 1 0-3.2Z"/><path fill="#FBBC05" d="M12 5.4c1.5 0 2.8.5 3.8 1.5l2.9-2.8C16.9 2.3 14.6 1.4 12 1.4 7.7 1.4 4 3.5 2.5 7.4l3.8 3c.8-2.5 3.1-5 5.7-5Z"/></svg>
+            Google
+          </button>
+          <button class="btn-social" onclick="SEMCTS.toast('WhatsApp sign-in','Demo mode — connect a provider to enable.','info')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#25D366"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.5.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+
+        <p class="auth-footer-link">New to SEMCTS? <a class="link-gold" onclick="SEMCTS.router.go('register')">Create an account</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     REGISTER PAGE
+     ============================================================ -->
+<section id="view-register" class="view">
+  <div class="auth-view">
+    <div class="auth-atmos">
+      <div class="auth-atmos-content auth-brand">
+        <div class="auth-brand-mark">SC</div>
+        <div class="auth-brand-name">SEMCTS <span>Events</span></div>
+      </div>
+      <div class="auth-quote">
+        <div class="auth-quote-mark">"</div>
+        <p class="auth-quote-text">Set up your first event in minutes — guests, contribution classes, and payment links, all ready before the invitations go out.</p>
+        <p class="auth-quote-attrib">— Onboarding takes under 5 minutes</p>
+      </div>
+      <div class="auth-stats-row auth-atmos-content">
+        <div><div class="auth-stat-num">Free</div><div class="auth-stat-label">To get started</div></div>
+        <div><div class="auth-stat-num">5 min</div><div class="auth-stat-label">Setup time</div></div>
+        <div><div class="auth-stat-num">24/7</div><div class="auth-stat-label">Support</div></div>
+      </div>
+    </div>
+
+    <div class="auth-panel-wrap">
+      <div class="auth-card">
+        <button class="auth-toggle-mode" onclick="SEMCTS.toggleMode()" title="Toggle light/dark" aria-label="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <p class="auth-card-eyebrow">Get started</p>
+        <h2 class="auth-card-title h-display">Create your account</h2>
+        <p class="auth-card-sub">Start planning and tracking your event in minutes.</p>
+
+        <form onsubmit="return SEMCTS.handleRegister(event)">
+          <div class="form-row-split">
+            <div class="form-group" style="margin-top:var(--space-5);">
+              <label class="form-label">Full name</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="text" placeholder="Amina Mwakasege" required>
+                <span class="form-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:var(--space-5);">
+              <label class="form-label">Phone number</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="tel" placeholder="+255 7XX XXX XXX" required>
+                <span class="form-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92Z"/></svg></span>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email address</label>
+            <div class="form-input-wrap">
+              <input class="form-input" type="email" placeholder="you@example.com" required>
+              <span class="form-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">I am registering as</label>
+            <div class="chip-list">
+              <div class="chip is-selected" data-role="organizer" onclick="SEMCTS.selectChip(this)">Event Organizer</div>
+              <div class="chip" data-role="finance" onclick="SEMCTS.selectChip(this)">Finance Officer</div>
+              <div class="chip" data-role="guest" onclick="SEMCTS.selectChip(this)">Guest / Contributor</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="form-input-wrap">
+              <input class="form-input" type="password" id="regPw" placeholder="Create a strong password" required oninput="SEMCTS.checkPwStrength(this.value)">
+              <span class="form-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <button type="button" class="form-toggle-pw" onclick="SEMCTS.togglePw('regPw',this)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="pw-strength" id="pwStrengthBars">
+              <div class="pw-strength-seg"></div><div class="pw-strength-seg"></div><div class="pw-strength-seg"></div><div class="pw-strength-seg"></div>
+            </div>
+            <p class="pw-strength-label" id="pwStrengthLabel">Use 8+ characters with a number &amp; symbol</p>
+          </div>
+          <div class="form-meta-row" style="justify-content:flex-start;">
+            <label class="form-check"><input type="checkbox" required> I agree to the <a class="link-gold" style="margin-left:4px;">Terms</a>&nbsp;&amp;&nbsp;<a class="link-gold">Privacy Policy</a></label>
+          </div>
+          <button type="submit" class="btn-ceremony">
+            Create Account
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <p class="auth-footer-link">Already have an account? <a class="link-gold" onclick="SEMCTS.router.go('login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     RESET PASSWORD — 3-step flow (Email → OTP → New Password)
+     ============================================================ -->
+<section id="view-reset" class="view">
+  <div class="auth-view">
+    <div class="auth-atmos">
+      <div class="auth-atmos-content auth-brand">
+        <div class="auth-brand-mark">SC</div>
+        <div class="auth-brand-name">SEMCTS <span>Events</span></div>
+      </div>
+      <div class="auth-quote">
+        <div class="auth-quote-mark">"</div>
+        <p class="auth-quote-text">Locked out happens. Recovering access takes three short steps and you're back to tracking contributions.</p>
+        <p class="auth-quote-attrib">— Account Recovery</p>
+      </div>
+      <div class="auth-stats-row auth-atmos-content">
+        <div><div class="auth-stat-num">256-bit</div><div class="auth-stat-label">Encryption</div></div>
+        <div><div class="auth-stat-num">&lt;2 min</div><div class="auth-stat-label">Recovery time</div></div>
+        <div><div class="auth-stat-num">SSL</div><div class="auth-stat-label">Secured link</div></div>
+      </div>
+    </div>
+
+    <div class="auth-panel-wrap">
+      <div class="auth-card">
+        <button class="auth-toggle-mode" onclick="SEMCTS.toggleMode()" title="Toggle light/dark" aria-label="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+
+        <div class="reset-step-track">
+          <div class="reset-step is-active" id="resetStepBar1"></div>
+          <div class="reset-step" id="resetStepBar2"></div>
+          <div class="reset-step" id="resetStepBar3"></div>
+        </div>
+
+        <!-- Step 1: Request -->
+        <div id="resetStep1">
+          <p class="auth-card-eyebrow">Step 1 of 3</p>
+          <h2 class="auth-card-title h-display" style="font-size:24px;">Forgot your password?</h2>
+          <p class="auth-card-sub">Enter the email linked to your account and we'll send a verification code.</p>
+          <form onsubmit="return SEMCTS.resetGoStep(2,event)">
+            <div class="form-group">
+              <label class="form-label">Email address</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="email" placeholder="you@example.com" required>
+                <span class="form-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+              </div>
+            </div>
+            <button type="submit" class="btn-ceremony">
+              Send Verification Code
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Step 2: OTP -->
+        <div id="resetStep2" style="display:none;">
+          <p class="auth-card-eyebrow">Step 2 of 3</p>
+          <h2 class="auth-card-title h-display" style="font-size:24px;">Enter verification code</h2>
+          <p class="auth-card-sub">We sent a 6-digit code to your email and phone via SMS.</p>
+          <form onsubmit="return SEMCTS.resetGoStep(3,event)">
+            <div class="otp-row">
+              <input class="otp-box" maxlength="1" inputmode="numeric" required>
+              <input class="otp-box" maxlength="1" inputmode="numeric" required>
+              <input class="otp-box" maxlength="1" inputmode="numeric" required>
+              <input class="otp-box" maxlength="1" inputmode="numeric" required>
+              <input class="otp-box" maxlength="1" inputmode="numeric" required>
+              <input class="otp-box" maxlength="1" inputmode="numeric" required>
+            </div>
+            <p class="auth-footer-link" style="text-align:left;margin-top:var(--space-4);">Didn't receive it? <a class="link-gold">Resend code</a></p>
+            <button type="submit" class="btn-ceremony">
+              Verify Code
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Step 3: New Password -->
+        <div id="resetStep3" style="display:none;">
+          <p class="auth-card-eyebrow">Step 3 of 3</p>
+          <h2 class="auth-card-title h-display" style="font-size:24px;">Set a new password</h2>
+          <p class="auth-card-sub">Choose a strong password you haven't used before.</p>
+          <form onsubmit="return SEMCTS.handleResetComplete(event)">
+            <div class="form-group">
+              <label class="form-label">New password</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="password" id="newPw1" placeholder="••••••••" required oninput="SEMCTS.checkPwStrength(this.value,'pwStrengthBars2','pwStrengthLabel2')">
+                <span class="form-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              </div>
+              <div class="pw-strength" id="pwStrengthBars2">
+                <div class="pw-strength-seg"></div><div class="pw-strength-seg"></div><div class="pw-strength-seg"></div><div class="pw-strength-seg"></div>
+              </div>
+              <p class="pw-strength-label" id="pwStrengthLabel2">Use 8+ characters with a number &amp; symbol</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm new password</label>
+              <div class="form-input-wrap">
+                <input class="form-input" type="password" id="newPw2" placeholder="••••••••" required>
+                <span class="form-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              </div>
+            </div>
+            <button type="submit" class="btn-ceremony">
+              Reset Password
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <a class="auth-back" onclick="SEMCTS.router.go('login')" style="margin-top:var(--space-6);justify-content:center;display:flex;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back to sign in
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /app-root -->
+
+<!-- ============================================================
+     MAIN APPLICATION SHELL
+     ============================================================ -->
+<section id="view-app" class="view">
+<div class="sidebar-scrim" onclick="SEMCTS.toggleMobileSidebar()"></div>
+<div class="app-shell" id="appShell">
+
+
+  <!-- ---------- SIDEBAR ---------- -->
+  <aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-mark">SC</div>
+      <div class="sidebar-brand-text">SEMCTS</div>
+    </div>
+
+    <div class="sidebar-search">
+      <div class="sidebar-search-inner">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Quick find…">
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-group-label">Overview</div>
+      <div class="nav-item is-active">
+        <a class="nav-link" onclick="SEMCTS.go('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span class="nav-link-label">Dashboard</span>
+        </a>
+      </div>
+
+      <div class="sidebar-group-label">Event &amp; Guests</div>
+
+      <div class="nav-item" data-submenu>
+        <a class="nav-link" onclick="SEMCTS.toggleSubmenu(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span class="nav-link-label">Event Management</span>
+          <svg class="nav-link-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <div class="nav-submenu">
+          <a class="nav-sublink is-active" onclick="SEMCTS.go('events-all')">All Events</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('events-create')">Create Event</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('events-archived')">Archived Events</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('events-templates')">Event Templates</a>
+        </div>
+      </div>
+
+      <div class="nav-item" data-submenu>
+        <a class="nav-link" onclick="SEMCTS.toggleSubmenu(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-link-label">Guest Management</span>
+          <span class="nav-badge">312</span>
+          <svg class="nav-link-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <div class="nav-submenu">
+          <a class="nav-sublink" onclick="SEMCTS.go('guests-all')">Guest List</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('guests-import')">Import Guests</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('guests-categories')">Categories</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('guests-rsvp')">RSVP Tracker</a>
+        </div>
+      </div>
+
+      <div class="sidebar-group-label">Invitations</div>
+
+      <div class="nav-item" data-submenu>
+        <a class="nav-link" onclick="SEMCTS.toggleSubmenu(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92Z"/></svg>
+          <span class="nav-link-label">SMS Invitations</span>
+          <svg class="nav-link-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <div class="nav-submenu">
+          <a class="nav-sublink" onclick="SEMCTS.go('sms-compose')">Compose &amp; Send</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('sms-templates')">Templates</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('sms-tracking')">Delivery Tracking</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('sms-schedule')">Scheduled SMS</a>
+        </div>
+      </div>
+
+      <div class="nav-item" data-submenu>
+        <a class="nav-link" onclick="SEMCTS.toggleSubmenu(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span class="nav-link-label">WhatsApp Cards</span>
+          <svg class="nav-link-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <div class="nav-submenu">
+          <a class="nav-sublink" onclick="SEMCTS.go('wa-generator')">Card Generator</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('wa-templates')">Card Templates</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('wa-distribution')">Distribution</a>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <a class="nav-link" onclick="SEMCTS.go('rsvp-dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="nav-link-label">RSVP Confirmation</span>
+        </a>
+      </div>
+
+      <div class="sidebar-group-label">Contributions</div>
+
+      <div class="nav-item" data-submenu>
+        <a class="nav-link" onclick="SEMCTS.toggleSubmenu(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5"/></svg>
+          <span class="nav-link-label">Contribution Mgmt</span>
+          <svg class="nav-link-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <div class="nav-submenu">
+          <a class="nav-sublink" onclick="SEMCTS.go('contrib-classes')">Contribution Classes</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('contrib-planning')">Planning</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('contrib-tracking')">Tracking</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('contrib-installments')">Installment Plans</a>
+        </div>
+      </div>
+
+      <div class="nav-item" data-submenu>
+        <a class="nav-link" onclick="SEMCTS.toggleSubmenu(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          <span class="nav-link-label">Payment Gateway</span>
+          <svg class="nav-link-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <div class="nav-submenu">
+          <a class="nav-sublink" onclick="SEMCTS.go('pay-links')">Payment Links</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('pay-methods')">Methods &amp; Providers</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('pay-verification')">Verification Log</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('pay-receipts')">Receipts</a>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <a class="nav-link" onclick="SEMCTS.go('followups')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="nav-link-label">Follow-Up Reminders</span>
+          <span class="nav-badge">7</span>
+        </a>
+      </div>
+
+      <div class="sidebar-group-label">Schedule &amp; Reports</div>
+
+      <div class="nav-item">
+        <a class="nav-link" onclick="SEMCTS.go('calendar')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg>
+          <span class="nav-link-label">Calendar Sync</span>
+        </a>
+      </div>
+
+      <div class="nav-item" data-submenu>
+        <a class="nav-link" onclick="SEMCTS.toggleSubmenu(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+          <span class="nav-link-label">Reports &amp; Analytics</span>
+          <svg class="nav-link-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <div class="nav-submenu">
+          <a class="nav-sublink" onclick="SEMCTS.go('report-financial')">Financial Reports</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('report-attendance')">Attendance Reports</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('report-event')">Event Performance</a>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <a class="nav-link" onclick="SEMCTS.go('notifications')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+          <span class="nav-link-label">Notification Center</span>
+        </a>
+      </div>
+
+      <div class="sidebar-group-label">Administration</div>
+
+      <div class="nav-item" data-submenu>
+        <a class="nav-link" onclick="SEMCTS.toggleSubmenu(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          <span class="nav-link-label">User Management</span>
+          <svg class="nav-link-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <div class="nav-submenu">
+          <a class="nav-sublink" onclick="SEMCTS.go('users-all')">All Users</a>
+          <a class="nav-sublink" onclick="SEMCTS.go('users-roles')">Roles &amp; Permissions</a>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <a class="nav-link" onclick="SEMCTS.go('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-link-label">Settings</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer-card">
+      <div class="sidebar-footer-card-title">Wedding of Mary &amp; Peter</div>
+      <div class="sidebar-footer-card-text">62% of contribution target reached · 18 days to go</div>
+      <button onclick="SEMCTS.go('dashboard')">View Event</button>
+    </div>
+  </aside>
+
+  <!-- ---------- HEADER ---------- -->
+  <header class="app-header">
+    <div class="header-left">
+      <button class="header-burger" onclick="SEMCTS.toggleSidebar()" id="burgerBtn" aria-label="Toggle sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="breadcrumb">
+        <span class="breadcrumb-item">SEMCTS</span>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-item is-current" id="breadcrumbCurrent">Dashboard</span>
+      </div>
+    </div>
+
+    <div class="header-search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" placeholder="Search guests, events, payments…">
+      <kbd>⌘K</kbd>
+    </div>
+
+    <div class="header-right">
+      <button class="header-icon-btn" onclick="SEMCTS.toggleMode()" title="Toggle light/dark mode">
+        <svg id="appModeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="header-icon-btn" onclick="SEMCTS.openDrawer('themeDrawer')" title="Customize theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.76 1.5-1.5 0-.39-.15-.74-.4-1-.25-.27-.4-.62-.4-1 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9Z"/></svg>
+      </button>
+      <button class="header-icon-btn" onclick="SEMCTS.toast('Notifications','3 payment confirmations awaiting review.','info')" title="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="dot"></span>
+      </button>
+      <div class="header-divider"></div>
+      <div class="header-profile" onclick="SEMCTS.toast('Profile menu','Demo mode — full profile menu coming soon.','info')">
+        <div class="avatar">AM</div>
+        <div>
+          <div class="header-profile-name">Amina M.</div>
+          <div class="header-profile-role">Event Organizer</div>
+        </div>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ---------- MAIN CANVAS ---------- -->
+  <main class="app-main" id="appMain">
+
+    <!-- ================= DASHBOARD ================= -->
+    <div class="page-section active" id="page-dashboard">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title h-display">Good afternoon, Amina 👋</h1>
+          <p class="page-sub">Here's how the Wedding of Mary &amp; Peter is tracking today, 20 Dec 2026.</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-outline" onclick="SEMCTS.go('report-financial')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+            View Reports
+          </button>
+          <button class="btn btn-primary" onclick="SEMCTS.go('events-create')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+            New Event
+          </button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="card card-hover-lift stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon" style="background:rgba(201,162,39,0.14);color:var(--gold);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <span class="stat-trend up"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m18 9-6-6-6 6M12 3v18"/></svg>12%</span>
+          </div>
+          <div class="stat-value">312</div>
+          <div class="stat-label">Guests Invited</div>
+        </div>
+        <div class="card card-hover-lift stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon" style="background:rgba(79,138,106,0.14);color:var(--success);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <span class="stat-trend up"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m18 9-6-6-6 6M12 3v18"/></svg>8%</span>
+          </div>
+          <div class="stat-value">247</div>
+          <div class="stat-label">Confirmed Attendance</div>
+        </div>
+        <div class="card card-hover-lift stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon" style="background:rgba(62,124,140,0.14);color:var(--info);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            </div>
+            <span class="stat-trend up"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m18 9-6-6-6 6M12 3v18"/></svg>23%</span>
+          </div>
+          <div class="stat-value">TZS 298M</div>
+          <div class="stat-label">Total Contributions</div>
+        </div>
+        <div class="card card-hover-lift stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon" style="background:rgba(194,97,63,0.14);color:var(--terracotta);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <span class="stat-trend down"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m6 15 6 6 6-6M12 21V3"/></svg>5%</span>
+          </div>
+          <div class="stat-value">TZS 182M</div>
+          <div class="stat-label">Outstanding Balance</div>
+        </div>
+      </div>
+
+      <!-- Continued in next section: contribution ring + activity feed + tables -->
+
+      <div class="section-grid">
+        <div class="card card-hover-lift">
+          <div class="card-head">
+            <div class="card-title h-display">Contribution Activity</div>
+            <a class="card-action" onclick="SEMCTS.go('contrib-tracking')">View all →</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Contributor</th><th>Class</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="row-person"><div class="avatar-sm">JK</div><div><div class="row-person-name">John Kessy</div><div class="row-person-sub">+255 754 221 098</div></div></div></td>
+                  <td><span class="badge badge-gold">Gold</span></td>
+                  <td>TZS 250,000</td>
+                  <td><span class="badge badge-success">Completed</span></td>
+                  <td>Today, 2:14 PM</td>
+                </tr>
+                <tr>
+                  <td><div class="row-person"><div class="avatar-sm">FN</div><div><div class="row-person-name">Fatma Nassoro</div><div class="row-person-sub">+255 712 884 410</div></div></div></td>
+                  <td><span class="badge badge-info">Silver</span></td>
+                  <td>TZS 60,000 <span style="color:var(--text-muted);">/ 100,000</span></td>
+                  <td><span class="badge badge-warn">Partial</span></td>
+                  <td>Today, 11:02 AM</td>
+                </tr>
+                <tr>
+                  <td><div class="row-person"><div class="avatar-sm">RM</div><div><div class="row-person-name">Raphael Mushi</div><div class="row-person-sub">+255 689 220 771</div></div></div></td>
+                  <td><span class="badge badge-gold">Platinum</span></td>
+                  <td>TZS 500,000</td>
+                  <td><span class="badge badge-success">Completed</span></td>
+                  <td>Yesterday</td>
+                </tr>
+                <tr>
+                  <td><div class="row-person"><div class="avatar-sm">ES</div><div><div class="row-person-name">Esther Shayo</div><div class="row-person-sub">+255 765 003 552</div></div></div></td>
+                  <td>Bronze</td>
+                  <td>TZS 0 <span style="color:var(--text-muted);">/ 50,000</span></td>
+                  <td><span class="badge badge-danger">Overdue</span></td>
+                  <td>3 days ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-hover-lift">
+          <div class="card-head">
+            <div class="card-title h-display">Goal Progress</div>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 160 160">
+              <circle class="ring-track" cx="80" cy="80" r="68"/>
+              <circle class="ring-fill" cx="80" cy="80" r="68" stroke-dasharray="427" stroke-dashoffset="427" id="dashRing"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct">62%</div>
+              <div class="ring-pct-label">of target</div>
+            </div>
+          </div>
+          <div style="margin-top:var(--space-5);display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;"><span style="color:var(--text-secondary);">Raised</span><span style="font-weight:700;">TZS 298M</span></div>
+              <div class="progress-bar"><div class="progress-bar-fill" style="width:62%;"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+              <span style="color:var(--text-secondary);">Target amount</span><span style="font-weight:700;">TZS 480M</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;">
+              <span style="color:var(--text-secondary);">Days remaining</span><span style="font-weight:700;color:var(--terracotta);">18 days</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="card card-hover-lift">
+          <div class="card-head">
+            <div class="card-title h-display">RSVP Breakdown</div>
+            <a class="card-action" onclick="SEMCTS.go('rsvp-dashboard')">Details →</a>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;"><span style="color:var(--text-secondary);">Confirmed</span><span style="font-weight:700;color:var(--success);">247</span></div>
+              <div class="progress-bar"><div class="progress-bar-fill" style="width:79%;background:linear-gradient(90deg,var(--success),#6FAE8A);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;"><span style="color:var(--text-secondary);">Pending</span><span style="font-weight:700;color:var(--warn);">48</span></div>
+              <div class="progress-bar"><div class="progress-bar-fill" style="width:15%;background:linear-gradient(90deg,var(--warn),#E0B14A);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;"><span style="color:var(--text-secondary);">Declined</span><span style="font-weight:700;color:var(--danger);">17</span></div>
+              <div class="progress-bar"><div class="progress-bar-fill" style="width:6%;background:linear-gradient(90deg,var(--danger),#D17C6D);"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-hover-lift">
+          <div class="card-head">
+            <div class="card-title h-display">Upcoming Reminders</div>
+            <a class="card-action" onclick="SEMCTS.go('followups')">Manage →</a>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:34px;height:34px;border-radius:50%;background:rgba(201,162,39,0.14);color:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92Z"/></svg></div>
+              <div><div style="font-size:13px;font-weight:600;">Balance reminder — 7 contributors</div><div style="font-size:11.5px;color:var(--text-muted);">SMS scheduled for tomorrow, 9:00 AM</div></div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:34px;height:34px;border-radius:50%;background:rgba(62,124,140,0.14);color:var(--info);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+              <div><div style="font-size:13px;font-weight:600;">Google Calendar sync — 7 days before</div><div style="font-size:11.5px;color:var(--text-muted);">Auto-reminder to 247 confirmed guests</div></div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:34px;height:34px;border-radius:50%;background:rgba(177,75,60,0.14);color:var(--danger);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></div>
+              <div><div style="font-size:13px;font-weight:600;">3 overdue contributions</div><div style="font-size:11.5px;color:var(--text-muted);">Follow-up SMS &amp; WhatsApp pending review</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= GENERIC PLACEHOLDER PAGE (for nav items not yet built out) ================= -->
+    <div class="page-section" id="page-generic">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title h-display" id="genericTitle">Module</h1>
+          <p class="page-sub" id="genericSub">This section is part of the SEMCTS module map.</p>
+        </div>
+      </div>
+      <div class="card empty-state">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        <div class="empty-state-title">Build this module next</div>
+        <p style="max-width:380px;margin:0 auto 18px;font-size:13px;">This area is wired into navigation and ready for its dedicated UI — tables, forms, and workflows specific to this module.</p>
+        <button class="btn btn-primary" onclick="SEMCTS.go('dashboard')">Back to Dashboard</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ---------- FOOTER ---------- -->
+  <footer class="app-footer">
+    <div class="footer-status">
+      <span class="pulse-dot"></span>
+      All systems operational
+    </div>
+    <div class="footer-links">
+      <a onclick="SEMCTS.toast('Help Center','Demo mode — documentation coming soon.','info')">Help</a>
+      <a onclick="SEMCTS.toast('Privacy Policy','Demo mode.','info')">Privacy</a>
+      <a onclick="SEMCTS.toast('Terms of Service','Demo mode.','info')">Terms</a>
+    </div>
+    <div>© 2026 SEMCTS — v2.4.0</div>
+  </footer>
+
+</div>
+</section>
+
+<!-- ============================================================
+     THEME CUSTOMIZER DRAWER
+     ============================================================ -->
+<div class="modal-scrim" id="themeDrawerScrim" onclick="if(event.target===this)SEMCTS.closeDrawer('themeDrawer')">
+  <aside class="drawer">
+    <div class="drawer-head">
+      <h3 class="drawer-title h-display">Customize Theme</h3>
+      <button class="drawer-close" onclick="SEMCTS.closeDrawer('themeDrawer')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="drawer-sub">Changes apply instantly across the whole workspace.</p>
+
+    <div class="tc-section">
+      <div class="tc-label">Appearance Mode</div>
+      <div class="tc-mode-row">
+        <button class="tc-mode-btn is-active" id="tcModeDark" onclick="SEMCTS.setMode('dark')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+          Dark
+        </button>
+        <button class="tc-mode-btn" id="tcModeLight" onclick="SEMCTS.setMode('light')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          Light
+        </button>
+      </div>
+    </div>
+
+    <div class="tc-section">
+      <div class="tc-label">Color Presets</div>
+      <div class="tc-preset-grid">
+        <div class="tc-preset is-selected" onclick="SEMCTS.applyPreset('teal',this)" title="Teal &amp; Gold (default)">
+          <span style="background:#0F2A2E;"></span><span style="background:#15363B;"></span><span style="background:#C9A227;"></span>
+        </div>
+        <div class="tc-preset" onclick="SEMCTS.applyPreset('plum',this)" title="Plum &amp; Rose">
+          <span style="background:#2E1433;"></span><span style="background:#3D1C44;"></span><span style="background:#C2613F;"></span>
+        </div>
+        <div class="tc-preset" onclick="SEMCTS.applyPreset('navy',this)" title="Midnight &amp; Sapphire">
+          <span style="background:#0B1B33;"></span><span style="background:#122446;"></span><span style="background:#4C8DFF;"></span>
+        </div>
+        <div class="tc-preset" onclick="SEMCTS.applyPreset('forest',this)" title="Forest &amp; Amber">
+          <span style="background:#102016;"></span><span style="background:#16301F;"></span><span style="background:#D9A441;"></span>
+        </div>
+        <div class="tc-preset" onclick="SEMCTS.applyPreset('charcoal',this)" title="Charcoal &amp; Coral">
+          <span style="background:#1C1C1C;"></span><span style="background:#262626;"></span><span style="background:#E0654F;"></span>
+        </div>
+        <div class="tc-preset" onclick="SEMCTS.applyPreset('wine',this)" title="Wine &amp; Blush">
+          <span style="background:#2B0F18;"></span><span style="background:#3A1622;"></span><span style="background:#E08FA0;"></span>
+        </div>
+        <div class="tc-preset" onclick="SEMCTS.applyPreset('ocean',this)" title="Ocean &amp; Mint">
+          <span style="background:#072A30;"></span><span style="background:#0C3A42;"></span><span style="background:#4FD1B5;"></span>
+        </div>
+        <div class="tc-preset" onclick="SEMCTS.applyPreset('graphite',this)" title="Graphite &amp; Gold">
+          <span style="background:#23272B;"></span><span style="background:#2E3338;"></span><span style="background:#C9A227;"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tc-section">
+      <div class="tc-label">Header</div>
+      <div class="tc-color-row">
+        <span class="tc-color-name">Background</span>
+        <div class="tc-color-input-wrap">
+          <span class="tc-hex" id="hexHeaderBg">#0F2A2E</span>
+          <div class="tc-swatch" style="background:#0F2A2E;"><input type="color" value="#0F2A2E" oninput="SEMCTS.setVar('--header-bg',this.value,'hexHeaderBg')"></div>
+        </div>
+      </div>
+      <div class="tc-color-row">
+        <span class="tc-color-name">Text</span>
+        <div class="tc-color-input-wrap">
+          <span class="tc-hex" id="hexHeaderFg">#FAF7F0</span>
+          <div class="tc-swatch" style="background:#FAF7F0;"><input type="color" value="#FAF7F0" oninput="SEMCTS.setVar('--header-fg',this.value,'hexHeaderFg')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tc-section">
+      <div class="tc-label">Sidebar</div>
+      <div class="tc-color-row">
+        <span class="tc-color-name">Background</span>
+        <div class="tc-color-input-wrap">
+          <span class="tc-hex" id="hexSidebarBg">#15363B</span>
+          <div class="tc-swatch" style="background:#15363B;"><input type="color" value="#15363B" oninput="SEMCTS.setVar('--sidebar-bg',this.value,'hexSidebarBg')"></div>
+        </div>
+      </div>
+      <div class="tc-color-row">
+        <span class="tc-color-name">Text</span>
+        <div class="tc-color-input-wrap">
+          <span class="tc-hex" id="hexSidebarFg">#CFE0DC</span>
+          <div class="tc-swatch" style="background:#CFE0DC;"><input type="color" value="#CFE0DC" oninput="SEMCTS.setVar('--sidebar-fg',this.value,'hexSidebarFg')"></div>
+        </div>
+      </div>
+      <div class="tc-color-row">
+        <span class="tc-color-name">Active item</span>
+        <div class="tc-color-input-wrap">
+          <span class="tc-hex" id="hexSidebarActive">#C9A227</span>
+          <div class="tc-swatch" style="background:#C9A227;"><input type="color" value="#C9A227" oninput="SEMCTS.setVar('--sidebar-active',this.value,'hexSidebarActive')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tc-section">
+      <div class="tc-label">Footer</div>
+      <div class="tc-color-row">
+        <span class="tc-color-name">Background</span>
+        <div class="tc-color-input-wrap">
+          <span class="tc-hex" id="hexFooterBg">#0F2A2E</span>
+          <div class="tc-swatch" style="background:#0F2A2E;"><input type="color" value="#0F2A2E" oninput="SEMCTS.setVar('--footer-bg',this.value,'hexFooterBg')"></div>
+        </div>
+      </div>
+      <div class="tc-color-row">
+        <span class="tc-color-name">Text</span>
+        <div class="tc-color-input-wrap">
+          <span class="tc-hex" id="hexFooterFg">#9FB7B2</span>
+          <div class="tc-swatch" style="background:#9FB7B2;"><input type="color" value="#9FB7B2" oninput="SEMCTS.setVar('--footer-fg',this.value,'hexFooterFg')"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="tc-reset-btn" onclick="SEMCTS.resetTheme()">Reset to default theme</button>
+  </aside>
+</div>
+
+<!-- Toast container -->
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+/* ============================================================
+   SEMCTS APPLICATION LOGIC
+   ============================================================ */
+const SEMCTS = {
+
+  state:{
+    mode:'dark',
+    sidebarCollapsed:false,
+    mobileSidebarOpen:false,
+    currentView:'splash',
+    selectedRole:'organizer',
+    defaultTheme:{
+      headerBg:'#0F2A2E', headerFg:'#FAF7F0',
+      sidebarBg:'#15363B', sidebarFg:'#CFE0DC', sidebarActive:'#C9A227',
+      footerBg:'#0F2A2E', footerFg:'#9FB7B2'
+    }
+  },
+
+  presets:{
+    teal:    { headerBg:'#0F2A2E', headerFg:'#FAF7F0', sidebarBg:'#15363B', sidebarFg:'#CFE0DC', sidebarActive:'#C9A227', footerBg:'#0F2A2E', footerFg:'#9FB7B2' },
+    plum:    { headerBg:'#2E1433', headerFg:'#F6EEF7', sidebarBg:'#3D1C44', sidebarFg:'#E0CCE3', sidebarActive:'#C2613F', footerBg:'#2E1433', footerFg:'#B79DBB' },
+    navy:    { headerBg:'#0B1B33', headerFg:'#EAF1FF', sidebarBg:'#122446', sidebarFg:'#C7D6F0', sidebarActive:'#4C8DFF', footerBg:'#0B1B33', footerFg:'#8FA3C9' },
+    forest:  { headerBg:'#102016', headerFg:'#EFF6F1', sidebarBg:'#16301F', sidebarFg:'#CBE0D2', sidebarActive:'#D9A441', footerBg:'#102016', footerFg:'#92AB9B' },
+    charcoal:{ headerBg:'#1C1C1C', headerFg:'#F5F5F5', sidebarBg:'#262626', sidebarFg:'#D6D6D6', sidebarActive:'#E0654F', footerBg:'#1C1C1C', footerFg:'#9A9A9A' },
+    wine:    { headerBg:'#2B0F18', headerFg:'#FBEFF2', sidebarBg:'#3A1622', sidebarFg:'#E6CCD4', sidebarActive:'#E08FA0', footerBg:'#2B0F18', footerFg:'#B08F97' },
+    ocean:   { headerBg:'#072A30', headerFg:'#EAFBF8', sidebarBg:'#0C3A42', sidebarFg:'#C5E6E1', sidebarActive:'#4FD1B5', footerBg:'#072A30', footerFg:'#86ACA7' },
+    graphite:{ headerBg:'#23272B', headerFg:'#F2F2F2', sidebarBg:'#2E3338', sidebarFg:'#D2D6D9', sidebarActive:'#C9A227', footerBg:'#23272B', footerFg:'#9AA0A5' }
+  },
+
+  /* ---------------- View Router ---------------- */
+  router:{
+    go(name){
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      const target = document.getElementById('view-'+name);
+      if(target) target.classList.add('active');
+      SEMCTS.state.currentView = name;
+      window.scrollTo(0,0);
+      if(name === 'reset'){ SEMCTS.resetFlowReset(); }
+    }
+  },
+  go(view){
+    const topLevelViews = ['splash','login','register','reset','app'];
+    if(topLevelViews.includes(view)){
+      SEMCTS.router.go(view);
+    } else {
+      const info = SEMCTS.navLabels[view];
+      SEMCTS.navigate(view, info ? info[0] : view, info ? info[1] : '');
+    }
+  },
+
+  /* ---------------- App navigation (sidebar -> page sections) ---------------- */
+  navigate(routeId, label, sublabel){
+    if(SEMCTS.state.currentView !== 'app') SEMCTS.router.go('app');
+    document.querySelectorAll('.page-section').forEach(p=>p.classList.remove('active'));
+    if(routeId === 'dashboard'){
+      document.getElementById('page-dashboard').classList.add('active');
+    } else {
+      document.getElementById('genericTitle').textContent = label || 'Module';
+      document.getElementById('genericSub').textContent = sublabel || 'This section is part of the SEMCTS module map.';
+      document.getElementById('page-generic').classList.add('active');
+    }
+    const bc = document.getElementById('breadcrumbCurrent');
+    if(bc) bc.textContent = label || 'Dashboard';
+    if(window.innerWidth <= 1024) SEMCTS.toggleMobileSidebar(false);
+    // animate the ring + progress bars freshly when dashboard is shown
+    if(routeId === 'dashboard') SEMCTS.animateDashboard();
+  },
+
+  // Maps every nav onclick id to a human label/sublabel, then calls navigate()
+  navLabels:{
+    'dashboard':['Dashboard',''],
+    'events-all':['All Events','Every event you organize or co-manage, in one list.'],
+    'events-create':['Create Event','Set up event details, contribution requirements, and guest expectations.'],
+    'events-archived':['Archived Events','Past events kept for reporting and reference.'],
+    'events-templates':['Event Templates','Reusable event setups for weddings, graduations & more.'],
+    'guests-all':['Guest List','Every invited guest, their category, and contribution class.'],
+    'guests-import':['Import Guests','Bring guests in from Excel, CSV, or Google Contacts.'],
+    'guests-categories':['Guest Categories','Organize guests into family, sponsors, VIPs and more.'],
+    'guests-rsvp':['RSVP Tracker','Live attendance confirmations as they arrive.'],
+    'sms-compose':['Compose & Send SMS','Write and send invitations to individuals or groups.'],
+    'sms-templates':['SMS Templates','Reusable message templates for invitations and reminders.'],
+    'sms-tracking':['SMS Delivery Tracking','Sent, delivered, pending and failed message status.'],
+    'sms-schedule':['Scheduled SMS','Messages queued for future delivery.'],
+    'wa-generator':['WhatsApp Card Generator','Build customized invitation cards with QR codes.'],
+    'wa-templates':['Card Templates','Wedding, graduation, birthday & corporate card designs.'],
+    'wa-distribution':['WhatsApp Distribution','Send invitation cards individually or in bulk.'],
+    'rsvp-dashboard':['RSVP Confirmation','Accepted, declined and tentative responses at a glance.'],
+    'contrib-classes':['Contribution Classes','Bronze, Silver, Gold & Platinum giving tiers.'],
+    'contrib-planning':['Contribution Planning','Assign guests to classes and set targets & deadlines.'],
+    'contrib-tracking':['Contribution Tracking','Expected vs. paid amounts and full payment history.'],
+    'contrib-installments':['Installment Plans','Split contributions into scheduled payments.'],
+    'pay-links':['Payment Links','Generate secure, class-specific payment links.'],
+    'pay-methods':['Payment Methods','M-Pesa, Tigo Pesa, HaloPesa, Airtel Money, cards & more.'],
+    'pay-verification':['Verification Log','Transaction confirmations and balance updates.'],
+    'pay-receipts':['Receipts','Auto-generated receipts for completed payments.'],
+    'followups':['Follow-Up Reminders','Automated SMS, WhatsApp & email payment reminders.'],
+    'calendar':['Calendar Sync','Google Calendar events and countdown reminders.'],
+    'report-financial':['Financial Reports','Contribution summary, outstanding balances & collection progress.'],
+    'report-attendance':['Attendance Reports','RSVP summary and attendance percentage by category.'],
+    'report-event':['Event Performance','Communication statistics and payment performance.'],
+    'notifications':['Notification Center','SMS, WhatsApp and email notification history.'],
+    'users-all':['All Users','Every account on the platform.'],
+    'users-roles':['Roles & Permissions','Define what each role can see and do.'],
+    'settings':['Settings','Workspace, billing and integration preferences.']
+  },
+
+  /* ---------------- Sidebar: collapse + submenu + mobile ---------------- */
+  toggleSidebar(){
+    if(window.innerWidth <= 1024){
+      SEMCTS.toggleMobileSidebar();
+      return;
+    }
+    SEMCTS.state.sidebarCollapsed = !SEMCTS.state.sidebarCollapsed;
+    document.getElementById('appShell').classList.toggle('is-collapsed', SEMCTS.state.sidebarCollapsed);
+  },
+  toggleMobileSidebar(force){
+    const shell = document.getElementById('appShell');
+    SEMCTS.state.mobileSidebarOpen = (force !== undefined) ? force : !SEMCTS.state.mobileSidebarOpen;
+    shell.classList.toggle('sidebar-mobile-open', SEMCTS.state.mobileSidebarOpen);
+  },
+  toggleSubmenu(linkEl){
+    const item = linkEl.closest('.nav-item');
+    const wasOpen = item.classList.contains('is-open');
+    // close sibling submenus for a clean accordion feel
+    item.parentElement.querySelectorAll('.nav-item.is-open').forEach(i=>{ if(i!==item) i.classList.remove('is-open'); });
+    item.classList.toggle('is-open', !wasOpen);
+  },
+
+  /* ---------------- Wire up nav clicks generically ---------------- */
+  initNav(){
+    document.querySelectorAll('.sidebar-nav .nav-sublink, .sidebar-nav > .nav-item:not([data-submenu]) > .nav-link').forEach(el=>{
+      // already has onclick="SEMCTS.go(...)" inline in markup for some; this hook covers data-route based ones
+    });
+  },
+
+  /* ---------------- Light / Dark mode ---------------- */
+  toggleMode(){
+    SEMCTS.setMode(SEMCTS.state.mode === 'dark' ? 'light' : 'dark');
+  },
+  setMode(mode){
+    SEMCTS.state.mode = mode;
+    document.body.setAttribute('data-mode', mode);
+    document.getElementById('tcModeDark')?.classList.toggle('is-active', mode==='dark');
+    document.getElementById('tcModeLight')?.classList.toggle('is-active', mode==='light');
+    const iconPath = mode === 'dark'
+      ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>';
+    const am = document.getElementById('appModeIcon'); if(am) am.innerHTML = iconPath;
+    const lm = document.getElementById('authModeIcon'); if(lm) lm.innerHTML = iconPath;
+  },
+
+  /* ---------------- Theme Customizer ---------------- */
+  openDrawer(id){
+    document.getElementById(id+'Scrim').classList.add('active');
+  },
+  closeDrawer(id){
+    document.getElementById(id+'Scrim').classList.remove('active');
+  },
+  setVar(varName, hex, hexLabelId){
+    document.documentElement.style.setProperty(varName, hex);
+    if(hexLabelId) document.getElementById(hexLabelId).textContent = hex.toUpperCase();
+    document.querySelectorAll('.tc-preset.is-selected').forEach(p=>p.classList.remove('is-selected'));
+  },
+  applyPreset(name, el){
+    const p = SEMCTS.presets[name];
+    if(!p) return;
+    SEMCTS.setVar('--header-bg', p.headerBg, 'hexHeaderBg');
+    SEMCTS.setVar('--header-fg', p.headerFg, 'hexHeaderFg');
+    SEMCTS.setVar('--sidebar-bg', p.sidebarBg, 'hexSidebarBg');
+    SEMCTS.setVar('--sidebar-fg', p.sidebarFg, 'hexSidebarFg');
+    SEMCTS.setVar('--sidebar-active', p.sidebarActive, 'hexSidebarActive');
+    SEMCTS.setVar('--footer-bg', p.footerBg, 'hexFooterBg');
+    SEMCTS.setVar('--footer-fg', p.footerFg, 'hexFooterFg');
+    // sync swatch inputs visually
+    const map = {hexHeaderBg:p.headerBg, hexHeaderFg:p.headerFg, hexSidebarBg:p.sidebarBg, hexSidebarFg:p.sidebarFg, hexSidebarActive:p.sidebarActive, hexFooterBg:p.footerBg, hexFooterFg:p.footerFg};
+    Object.entries(map).forEach(([labelId,hex])=>{
+      const label = document.getElementById(labelId);
+      if(label){
+        label.textContent = hex.toUpperCase();
+        const swatch = label.nextElementSibling;
+        if(swatch){
+          swatch.style.background = hex;
+          const input = swatch.querySelector('input[type=color]');
+          if(input) input.value = hex;
+        }
+      }
+    });
+    document.querySelectorAll('.tc-preset').forEach(p=>p.classList.remove('is-selected'));
+    if(el) el.classList.add('is-selected');
+  },
+  resetTheme(){
+    SEMCTS.applyPreset('teal', document.querySelector('.tc-preset'));
+    SEMCTS.toast('Theme reset','Restored the default Teal & Gold theme.','success');
+  },
+
+  /* ---------------- Password visibility + strength ---------------- */
+  togglePw(inputId, btn){
+    const input = document.getElementById(inputId);
+    const isPw = input.type === 'password';
+    input.type = isPw ? 'text' : 'password';
+    btn.style.color = isPw ? 'var(--gold)' : '';
+  },
+  checkPwStrength(val, barsId, labelId){
+    barsId = barsId || 'pwStrengthBars';
+    labelId = labelId || 'pwStrengthLabel';
+    const bars = document.querySelectorAll('#'+barsId+' .pw-strength-seg');
+    const label = document.getElementById(labelId);
+    if(!bars.length) return;
+    let score = 0;
+    if(val.length >= 8) score++;
+    if(/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+    if(/\d/.test(val)) score++;
+    if(/[^A-Za-z0-9]/.test(val)) score++;
+    bars.forEach((b,i)=>{ b.className = 'pw-strength-seg'; });
+    let cls = 'on-weak', text = 'Weak — try adding numbers and symbols';
+    if(score >= 4){ cls='on-strong'; text='Strong password'; }
+    else if(score >= 2){ cls='on-fair'; text='Fair — add an uppercase letter or symbol'; }
+    if(val.length === 0){ text='Use 8+ characters with a number & symbol'; }
+    bars.forEach((b,i)=>{ if(i < score) b.classList.add(cls); });
+    if(label) label.textContent = text;
+  },
+
+  /* ---------------- Register role chips ---------------- */
+  selectChip(el){
+    el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('is-selected'));
+    el.classList.add('is-selected');
+    SEMCTS.state.selectedRole = el.dataset.role;
+  },
+
+  /* ---------------- Reset password 3-step flow ---------------- */
+  resetFlowReset(){
+    document.getElementById('resetStep1').style.display='';
+    document.getElementById('resetStep2').style.display='none';
+    document.getElementById('resetStep3').style.display='none';
+    ['resetStepBar1','resetStepBar2','resetStepBar3'].forEach((id,i)=>{
+      const el = document.getElementById(id);
+      el.classList.remove('is-done','is-active');
+      if(i===0) el.classList.add('is-active');
+    });
+  },
+  resetGoStep(step, e){
+    if(e) e.preventDefault();
+    [1,2,3].forEach(n=>{
+      const sec = document.getElementById('resetStep'+n);
+      if(sec) sec.style.display = (n===step) ? '' : 'none';
+      const bar = document.getElementById('resetStepBar'+n);
+      if(bar){
+        bar.classList.remove('is-active','is-done');
+        if(n < step) bar.classList.add('is-done');
+        if(n === step) bar.classList.add('is-active');
+      }
+    });
+    if(step === 2) SEMCTS.toast('Code sent','A 6-digit verification code was sent to your email and phone.','success');
+    return false;
+  },
+  handleResetComplete(e){
+    e.preventDefault();
+    const p1 = document.getElementById('newPw1').value;
+    const p2 = document.getElementById('newPw2').value;
+    if(p1 !== p2){
+      SEMCTS.toast('Passwords do not match','Please re-enter matching passwords.','danger');
+      return false;
+    }
+    SEMCTS.toast('Password updated','You can now sign in with your new password.','success');
+    setTimeout(()=> SEMCTS.router.go('login'), 900);
+    return false;
+  },
+
+  /* ---------------- Auth form handlers (demo — no backend) ---------------- */
+  handleLogin(e){
+    e.preventDefault();
+    SEMCTS.toast('Signing in…','Welcome back to SEMCTS.','success');
+    setTimeout(()=>{ SEMCTS.router.go('app'); SEMCTS.navigate('dashboard'); }, 700);
+    return false;
+  },
+  handleRegister(e){
+    e.preventDefault();
+    SEMCTS.toast('Account created','Welcome to SEMCTS — let\'s set up your first event.','success');
+    setTimeout(()=>{ SEMCTS.router.go('app'); SEMCTS.navigate('dashboard'); }, 700);
+    return false;
+  },
+
+  /* ---------------- Toasts ---------------- */
+  toast(title, msg, type){
+    type = type || 'info';
+    const colors = { success:'var(--success)', danger:'var(--danger)', warn:'var(--warn)', info:'var(--gold)' };
+    const stack = document.getElementById('toastStack');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.style.borderLeftColor = colors[type] || colors.info;
+    t.innerHTML = `
+      <div style="color:${colors[type]||colors.info};flex-shrink:0;margin-top:1px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      </div>
+      <div>
+        <div class="toast-title">${title}</div>
+        <div class="toast-msg">${msg}</div>
+      </div>
+      <button class="toast-close" onclick="this.closest('.toast').remove()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>`;
+    stack.appendChild(t);
+    setTimeout(()=>{
+      t.classList.add('is-leaving');
+      setTimeout(()=> t.remove(), 300);
+    }, 4200);
+  },
+
+  /* ---------------- Dashboard entrance animation ---------------- */
+  animateDashboard(){
+    const ring = document.getElementById('dashRing');
+    if(ring){
+      ring.style.strokeDashoffset = '427';
+      requestAnimationFrame(()=>{
+        setTimeout(()=>{ ring.style.strokeDashoffset = '162'; }, 80);
+      });
+    }
+  }
+};
+
+/* ---------------- Active-state tracking via event delegation ---------------- */
+document.addEventListener('click', (e)=>{
+  const sub = e.target.closest('.nav-sublink');
+  if(sub){
+    document.querySelectorAll('.nav-sublink.is-active').forEach(s=>s.classList.remove('is-active'));
+    document.querySelectorAll('.sidebar-nav > .nav-item.is-active').forEach(i=>i.classList.remove('is-active'));
+    sub.classList.add('is-active');
+    sub.closest('.nav-item').classList.add('is-active');
+    return;
+  }
+  const topLink = e.target.closest('.sidebar-nav > .nav-item:not([data-submenu]) > .nav-link');
+  if(topLink){
+    document.querySelectorAll('.nav-sublink.is-active').forEach(s=>s.classList.remove('is-active'));
+    document.querySelectorAll('.sidebar-nav > .nav-item.is-active').forEach(i=>i.classList.remove('is-active'));
+    topLink.closest('.nav-item').classList.add('is-active');
+  }
+});
+
+/* ---------------- Keyboard: Esc closes drawer ---------------- */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){
+    document.querySelectorAll('.modal-scrim.active').forEach(m=> m.classList.remove('active'));
+  }
+});
+
+/* ---------------- OTP box auto-advance ---------------- */
+document.addEventListener('input', (e)=>{
+  if(e.target.classList.contains('otp-box')){
+    if(e.target.value.length === 1){
+      const next = e.target.nextElementSibling;
+      if(next && next.classList.contains('otp-box')) next.focus();
+    }
+  }
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.target.classList && e.target.classList.contains('otp-box') && e.key === 'Backspace' && !e.target.value){
+    const prev = e.target.previousElementSibling;
+    if(prev && prev.classList.contains('otp-box')) prev.focus();
+  }
+});
+
+/* ---------------- Splash sequencing ---------------- */
+(function(){
+  const statuses = ['Loading guest registry…','Syncing contribution ledger…','Connecting payment gateway…','Preparing your dashboard…'];
+  let i=0;
+  const el = document.getElementById('splashStatus');
+  const iv = setInterval(()=>{
+    i++;
+    if(i<statuses.length && el) el.textContent = statuses[i];
+  }, 540);
+  setTimeout(()=>{
+    clearInterval(iv);
+    const splash = document.getElementById('view-splash');
+    if(splash && splash.classList.contains('active')){
+      splash.classList.add('splash-exit');
+      setTimeout(()=>{ SEMCTS.router.go('login'); }, 560);
+    }
+  }, 2600);
+})();
+</script>
+</body>
+</html>
